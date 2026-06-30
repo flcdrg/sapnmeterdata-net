@@ -427,3 +427,6 @@ FodyWeavers.xsd
 *.msix
 *.msm
 *.msp
+
+# HAR capture used for development (contains session data) - do not commit
+*.har

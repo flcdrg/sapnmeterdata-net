@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SapnMeterData.Console/SapnMeterData.Console.csproj" />
+    <Project Path="src/SapnMeterData/SapnMeterData.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SapnMeterData.Tests/SapnMeterData.Tests.csproj" />
+  </Folder>
+</Solution>
