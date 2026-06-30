@@ -1,17 +1,15 @@
 using System.Text.RegularExpressions;
 
-namespace SapnMeterData;
+namespace SaPowerNetworksMeterData;
 
 /// <summary>
 /// Pure string/HTML parsing helpers used by the SA Power Networks portal login flow. These are kept
-/// separate from networking so the brittle scraping logic can be unit tested. They are faithful
-/// translations of the BeautifulSoup / string-slicing logic in the Python library.
+/// separate from networking so the scraping logic can be unit tested in isolation.
 /// </summary>
 internal static partial class PortalParsing
 {
     /// <summary>
-    /// Extract the <c>value</c> of a hidden <c>&lt;input&gt;</c> with the given id. Equivalent to
-    /// <c>soup.find('input', {'type': 'hidden', 'id': id})['value']</c>.
+    /// Extracts the <c>value</c> of a hidden <c>&lt;input&gt;</c> element with the given id.
     /// </summary>
     public static string? ExtractHiddenInputValue(string html, string id)
     {
@@ -36,8 +34,7 @@ internal static partial class PortalParsing
     }
 
     /// <summary>
-    /// Extract the redirect link from the login response body, mirroring the Python slice:
-    /// <c>text[text.find(".handleRedirect('")+17 : text.find("'); }", start)]</c>.
+    /// Extracts the URL from the <c>.handleRedirect('...')</c> call in the login response body.
     /// </summary>
     public static string? ExtractRedirectLink(string text)
     {
@@ -60,8 +57,8 @@ internal static partial class PortalParsing
     }
 
     /// <summary>
-    /// Extract the Visualforce data-keys JSON blob, mirroring the Python slice:
-    /// <c>data[data.find('{"vf":{"vid":"') : data.find('"}));', start)+2]</c>.
+    /// Extracts the Visualforce remoting "data keys" JSON blob (beginning <c>{"vf":{"vid":"</c>)
+    /// embedded in a portal page.
     /// </summary>
     public static string? ExtractVfJson(string responseText)
     {

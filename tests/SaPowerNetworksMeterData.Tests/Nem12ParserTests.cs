@@ -1,7 +1,7 @@
-using SapnMeterData;
-using SapnMeterData.Nem12;
+using SaPowerNetworksMeterData;
+using SaPowerNetworksMeterData.Nem12;
 
-namespace SapnMeterData.Tests;
+namespace SaPowerNetworksMeterData.Tests;
 
 public class Nem12ParserTests
 {
@@ -33,11 +33,11 @@ public class Nem12ParserTests
         var readings = data.Readings["NEM1201009"]["E1"];
 
         Assert.Equal(48, readings.Count);
-        Assert.Equal(new DateTime(2005, 6, 10, 0, 0, 0), readings[0].TStart);
-        Assert.Equal(new DateTime(2005, 6, 10, 0, 30, 0), readings[0].TEnd);
+        Assert.Equal(new DateTime(2005, 6, 10, 0, 0, 0), readings[0].IntervalStart);
+        Assert.Equal(new DateTime(2005, 6, 10, 0, 30, 0), readings[0].IntervalEnd);
         Assert.Equal(0d, readings[0].Value);
         Assert.Equal(47d, readings[47].Value);
-        Assert.Equal(new DateTime(2005, 6, 10, 23, 30, 0), readings[47].TStart);
+        Assert.Equal(new DateTime(2005, 6, 10, 23, 30, 0), readings[47].IntervalStart);
     }
 
     [Fact]
@@ -62,17 +62,17 @@ public class Nem12ParserTests
     }
 
     [Fact]
-    public void ToPerNmiFrames_BuildsWideFrameWithChannelColumn()
+    public void ToPerNmiTables_BuildsWideTableWithChannelColumn()
     {
         var data = Nem12Parser.Parse(BuildSampleNem12());
-        var frames = Nem12Parser.ToPerNmiFrames(data);
+        var tables = Nem12Parser.ToPerNmiTables(data);
 
-        var (nmi, frame) = Assert.Single(frames);
+        var (nmi, table) = Assert.Single(tables);
         Assert.Equal("NEM1201009", nmi);
-        Assert.Equal(48, frame.RowCount);
-        var column = Assert.Single(frame.Columns);
-        Assert.Equal(new ChannelKey("NEM1201009", "E1"), column);
-        Assert.Equal(5d, frame.GetValue(new DateTime(2005, 6, 10, 2, 30, 0), column));
+        Assert.Equal(48, table.RowCount);
+        var channel = Assert.Single(table.Channels);
+        Assert.Equal(new ChannelKey("NEM1201009", "E1"), channel);
+        Assert.Equal(5d, table[new DateTime(2005, 6, 10, 2, 30, 0), channel]);
     }
 
     [Fact]
@@ -90,8 +90,8 @@ public class Nem12ParserTests
         var data = Nem12Parser.Parse(sample);
         Assert.Equal(new[] { "E1", "E2" }, data.ChannelsFor("NEM1201009"));
 
-        var frame = Nem12Parser.ToPerNmiFrames(data)[0].Frame;
-        Assert.Equal(2, frame.Columns.Count);
+        var table = Nem12Parser.ToPerNmiTables(data)[0].Table;
+        Assert.Equal(2, table.Channels.Count);
     }
 
     [Fact]

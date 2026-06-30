@@ -1,8 +1,8 @@
 using System.Net;
 using System.Text.Json;
-using SapnMeterData;
+using SaPowerNetworksMeterData;
 
-namespace SapnMeterData.Tests;
+namespace SaPowerNetworksMeterData.Tests;
 
 public class IntegrationFlowTests
 {
@@ -16,12 +16,12 @@ public class IntegrationFlowTests
         var nmis = await login.GetNmisAsync(ct);
         Assert.Equal(new[] { "1234567890" }, nmis);
 
-        var frame = await login.GetAllDataAsync(new DateTime(2025, 6, 10), new DateTime(2025, 6, 12), ct);
+        var table = await login.GetAllDataAsync(new DateTime(2025, 6, 10), new DateTime(2025, 6, 12), ct);
 
-        var column = Assert.Single(frame.Columns);
-        Assert.Equal(new ChannelKey("1234567890", "E1"), column);
-        Assert.Equal(48, frame.RowCount);
-        Assert.Equal(2.5, frame.GetValue(new DateTime(2025, 6, 10, 0, 0, 0), column));
+        var channel = Assert.Single(table.Channels);
+        Assert.Equal(new ChannelKey("1234567890", "E1"), channel);
+        Assert.Equal(48, table.RowCount);
+        Assert.Equal(2.5, table[new DateTime(2025, 6, 10, 0, 0, 0), channel]);
     }
 
     [Fact]

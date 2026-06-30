@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace SapnMeterData;
+namespace SaPowerNetworksMeterData;
 
 /// <summary>Resolved Salesforce remoting context for a single action/method.</summary>
 internal sealed record SalesforceMethod(
@@ -14,8 +14,7 @@ internal sealed record SalesforceMethod(
 
 /// <summary>
 /// Parses the Visualforce "data keys" JSON blob embedded in portal pages into the per-method
-/// remoting context (csrf, authorization, etc). Faithful translation of the dict-walking logic in
-/// the Python <c>login._updateMethods</c> / <c>_datafromMethod</c>.
+/// remoting context (CSRF token, authorization, API version, etc).
 /// </summary>
 internal static class SalesforceDataKeys
 {
@@ -34,11 +33,9 @@ internal static class SalesforceDataKeys
             throw new AuthException("Missing 'actions' in data keys.");
         }
 
-        // The Python library iterates all actions and uses the LAST action key in the data-keys
-        // object, looking the method up within it. Some portal pages expose the same method name
-        // (e.g. getNMIAssignments) under several controllers (landing vs account), and only the
-        // later one carries the right account context. Mirror that "last-wins" behaviour by
-        // selecting the method from the last action that contains it.
+        // The same method name (e.g. getNmiAssignments) can appear under several controllers, and
+        // only the later one carries the right account context. Select the method from the last
+        // action that contains it.
         SalesforceMethod? resolved = null;
         foreach (var action in actions.EnumerateObject())
         {

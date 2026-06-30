@@ -1,8 +1,8 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using SapnMeterData;
+using SaPowerNetworksMeterData;
 
-namespace SapnMeterData.Tests;
+namespace SaPowerNetworksMeterData.Tests;
 
 public class SalesforceDataKeysTests
 {
@@ -50,8 +50,8 @@ public class SalesforceDataKeysTests
     [Fact]
     public void ResolveMethod_WhenMethodInMultipleActions_PicksLastAction()
     {
-        // Mirrors the portal exposing the same method under multiple controllers; the Python
-        // library uses the last action key, which carries the correct account context.
+        // The portal exposes the same method under multiple controllers; the last action key
+        // carries the correct account context, so resolution must pick it.
         const string json =
             "{\"vf\":{\"vid\":\"v\"},\"actions\":{" +
             "\"CADLandingPageController\":{\"ms\":[{\"name\":\"getNMIAssignments\",\"ver\":35.0,\"csrf\":\"L\",\"authorization\":\"LA\",\"ns\":\"\"}]}," +

@@ -1,4 +1,4 @@
-namespace SapnMeterData;
+namespace SaPowerNetworksMeterData;
 
 /// <summary>
 /// An NMI assigned to the logged-in account, as returned by the portal's

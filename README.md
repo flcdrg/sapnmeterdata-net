@@ -1,10 +1,10 @@
 # sapnmeterdata-net
 SA Power Networks meter data with .NET
 
-A .NET translation of the Python [`sapnmeterdata`](https://github.com/bfulham/sapnmeterdata)
-library (including the NEM12 parsing it relied on from
-[`nemreader`](https://github.com/aguinane/nem-reader)). It logs in to the SA Power Networks
-customer portal, lists your NMIs, and downloads interval meter data as a time-indexed data frame.
+A .NET library for retrieving electricity meter data from the SA Power Networks customer portal.
+It logs in to the portal, lists your NMIs, downloads NEM12 interval data, and returns it as a
+time-indexed table. Inspired by the [`sapnmeterdata`](https://github.com/bfulham/sapnmeterdata)
+and [`nemreader`](https://github.com/aguinane/nem-reader) projects.
 
 ## Projects
 
@@ -28,7 +28,7 @@ IReadOnlyList<string> nmis = await login.GetNmisAsync();
 IReadOnlyList<NmiAssignment> assignments = await login.GetNmiAssignmentsAsync();
 
 // Fetch and merge interval data for all NMIs over a date window
-MeterDataFrame data = await login.GetAllDataAsync(
+MeterDataTable data = await login.GetAllDataAsync(
     start: DateTime.Today.AddDays(-7),
     end: DateTime.Today);
 
@@ -36,7 +36,7 @@ Console.WriteLine(data); // CSV-style dump: t_start + one column per (meter, cha
 
 // Or work with a single meter
 var meter = new Meter(nmis[0], login);
-MeterDataFrame oneMeter = await meter.GetDataAsync(
+MeterDataTable oneMeter = await meter.GetDataAsync(
     DateTime.Today.AddDays(-2), DateTime.Today);
 ```
 
@@ -49,8 +49,8 @@ MeterDataFrame oneMeter = await meter.GetDataAsync(
 - `Login.GetAllDataAsync(start, end)` – fetches and merges data for all NMIs.
 - `Meter.GetDataAsync(start, end)` – interval data for one NMI.
 - `MeterData.GetAllAsync(...)` – merge data across an explicit set of meters or NMIs.
-- `MeterDataFrame` – a lightweight, time-indexed frame with `(meter, channel)` columns.
-- `Nem12Parser` – standalone NEM12 parser producing per-NMI wide frames.
+- `MeterDataTable` – a lightweight, immutable, time-indexed table with `(meter, channel)` channel columns.
+- `Nem12Parser` – standalone NEM12 parser producing per-NMI wide tables.
 
 ## Running the console app
 

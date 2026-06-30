@@ -4,11 +4,11 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-namespace SapnMeterData;
+namespace SaPowerNetworksMeterData;
 
 /// <summary>
-/// Authenticated session against the SA Power Networks customer portal. Translation of the Python
-/// <c>login</c> class. Use <see cref="CreateAsync"/> to perform the login handshake.
+/// An authenticated session against the SA Power Networks customer portal. Use
+/// <see cref="CreateAsync"/> to perform the login handshake.
 /// </summary>
 public sealed class Login : IDisposable
 {
@@ -402,8 +402,8 @@ public sealed class Login : IDisposable
         }
     }
 
-    /// <summary>Retrieve and merge interval data for all assigned NMIs over the given window.</summary>
-    public async Task<MeterDataFrame> GetAllDataAsync(
+    /// <summary>Retrieves and merges interval data for all assigned NMIs over the given window.</summary>
+    public async Task<MeterDataTable> GetAllDataAsync(
         DateTime start,
         DateTime end,
         CancellationToken cancellationToken = default)

@@ -1,11 +1,10 @@
 using System.Globalization;
 
-namespace SapnMeterData.Nem12;
+namespace SaPowerNetworksMeterData.Nem12;
 
 /// <summary>
-/// Parser for the NEM12 meter data format. This is a focused .NET translation of the parts of the
-/// Python <c>nemreader</c> library used by <c>sapnmeterdata</c> (interval data records, with the
-/// per-NMI wide data frame output).
+/// Parser for the NEM12 interval meter data format. Handles the 100/200/300/400/900 records and
+/// produces either structured <see cref="Reading"/> data or a wide <see cref="MeterDataTable"/>.
 /// </summary>
 public static class Nem12Parser
 {
@@ -67,7 +66,7 @@ public static class Nem12Parser
                     var numIntervals = MinutesPerDay / current.IntervalLength;
                     if (row.Length < numIntervals + 2)
                     {
-                        // Not enough interval values; skip (mirrors nemreader leniency).
+                        // Not enough interval values to be a valid 300 record; skip leniently.
                         break;
                     }
 
@@ -94,44 +93,41 @@ public static class Nem12Parser
     }
 
     /// <summary>
-    /// Convert parsed readings into one wide data frame per NMI, with one column per channel
-    /// (NMI suffix). Equivalent to <c>nemreader.output_as_data_frames(..., split_days=True)</c>
-    /// followed by the column transforms in the Python <c>meter.getdata</c>.
+    /// Builds one wide table per NMI, with one channel column per NMI suffix.
     /// </summary>
-    public static IReadOnlyList<(string Nmi, MeterDataFrame Frame)> ToPerNmiFrames(NemData data)
+    public static IReadOnlyList<(string Nmi, MeterDataTable Table)> ToPerNmiTables(NemData data)
     {
         ArgumentNullException.ThrowIfNull(data);
-        var result = new List<(string, MeterDataFrame)>();
+        var result = new List<(string, MeterDataTable)>();
 
         foreach (var nmi in data.Nmis)
         {
-            var columns = new List<(ChannelKey, IReadOnlyList<(DateTime, double?)>)>();
+            var channels = new List<(ChannelKey, IReadOnlyList<(DateTime, double?)>)>();
             foreach (var suffix in data.ChannelsFor(nmi))
             {
                 var values = data.Readings[nmi][suffix]
-                    .Select(r => (r.TStart, r.Value))
+                    .Select(r => (r.IntervalStart, r.Value))
                     .ToList();
-                columns.Add((new ChannelKey(nmi, suffix), values));
+                channels.Add((new ChannelKey(nmi, suffix), values));
             }
 
-            result.Add((nmi, MeterDataFrame.FromColumns(columns)));
+            result.Add((nmi, MeterDataTable.FromChannels(channels)));
         }
 
         return result;
     }
 
     /// <summary>
-    /// Convert parsed readings into a single wide frame whose columns are all relabelled to
-    /// <paramref name="meterLabel"/> (the requested NMI). The portal's NEM12 200-row NMI can differ
-    /// slightly from the requested one, so this forces a consistent meter label while preserving the
-    /// channel (NMI suffix). Returns an empty placeholder frame when there are no readings.
+    /// Builds a single wide table whose channels are all labelled with <paramref name="meterLabel"/>
+    /// (the requested NMI). The NMI in the portal's NEM12 200 record can differ slightly from the
+    /// requested one, so this forces a consistent meter label while preserving the channel (NMI
+    /// suffix). Returns <see cref="MeterDataTable.Empty"/> when there are no readings.
     /// </summary>
-    public static MeterDataFrame ToSingleFrame(NemData data, string meterLabel)
+    public static MeterDataTable ToTable(NemData data, string meterLabel)
     {
         ArgumentNullException.ThrowIfNull(data);
         ArgumentNullException.ThrowIfNull(meterLabel);
 
-        // Group by channel (NMI suffix) across all NMIs, merging readings by timestamp.
         var byChannel = new Dictionary<string, Dictionary<DateTime, double?>>();
         var channelOrder = new List<string>();
 
@@ -148,26 +144,26 @@ public static class Nem12Parser
 
                 foreach (var reading in data.Readings[nmi][suffix])
                 {
-                    series[reading.TStart] = reading.Value;
+                    series[reading.IntervalStart] = reading.Value;
                 }
             }
         }
 
         if (channelOrder.Count == 0)
         {
-            return MeterDataFrame.EmptyForMeter(meterLabel);
+            return MeterDataTable.Empty;
         }
 
-        var columns = new List<(ChannelKey, IReadOnlyList<(DateTime, double?)>)>();
+        var channels = new List<(ChannelKey, IReadOnlyList<(DateTime, double?)>)>();
         foreach (var suffix in channelOrder)
         {
             var values = byChannel[suffix]
                 .Select(kvp => (kvp.Key, kvp.Value))
                 .ToList();
-            columns.Add((new ChannelKey(meterLabel, suffix), values));
+            channels.Add((new ChannelKey(meterLabel, suffix), values));
         }
 
-        return MeterDataFrame.FromColumns(columns);
+        return MeterDataTable.FromChannels(channels);
     }
 
     internal static NmiDetails Parse200Row(string[] row)
@@ -180,7 +176,7 @@ public static class Nem12Parser
             NmiSuffix: row[4],
             MdmDataStreamIdentifier: row[5],
             MeterSerialNumber: row[6],
-            Uom: row[7],
+            UnitOfMeasure: row[7],
             IntervalLength: int.Parse(row[8], CultureInfo.InvariantCulture),
             NextScheduledReadDate: nextRead);
     }
@@ -210,10 +206,10 @@ public static class Nem12Parser
         {
             var start = intervalDate + (i * delta);
             readings.Add(new Reading(
-                TStart: start,
-                TEnd: start + delta,
+                IntervalStart: start,
+                IntervalEnd: start + delta,
                 Value: ParseReading(row[2 + i]),
-                Uom: nmi.Uom,
+                UnitOfMeasure: nmi.UnitOfMeasure,
                 MeterSerialNumber: nmi.MeterSerialNumber,
                 QualityMethod: qualityMethod,
                 EventCode: reasonCode,

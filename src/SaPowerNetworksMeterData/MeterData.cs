@@ -1,15 +1,14 @@
-namespace SapnMeterData;
+namespace SaPowerNetworksMeterData;
 
 /// <summary>
-/// Helpers to fetch and merge interval data across multiple meters. Translation of the Python
-/// <c>getall</c> function and its overloads.
+/// Helpers to fetch and merge interval data across multiple meters.
 /// </summary>
 public static class MeterData
 {
     /// <summary>
-    /// Fetch and merge data for an explicit set of <see cref="Meter"/> instances.
+    /// Fetches and merges data for an explicit set of <see cref="Meter"/> instances.
     /// </summary>
-    public static async Task<MeterDataFrame> GetAllAsync(
+    public static async Task<MeterDataTable> GetAllAsync(
         IEnumerable<Meter> meters,
         DateTime start,
         DateTime end,
@@ -17,24 +16,24 @@ public static class MeterData
     {
         ArgumentNullException.ThrowIfNull(meters);
 
-        var frames = new List<MeterDataFrame>();
+        var tables = new List<MeterDataTable>();
         foreach (var meter in meters)
         {
-            frames.Add(await meter.GetDataAsync(start, end, cancellationToken).ConfigureAwait(false));
+            tables.Add(await meter.GetDataAsync(start, end, cancellationToken).ConfigureAwait(false));
         }
 
-        if (frames.Count == 0)
+        if (tables.Count == 0)
         {
-            throw new ArgumentException("meterlist must not be empty", nameof(meters));
+            throw new ArgumentException("At least one meter is required.", nameof(meters));
         }
 
-        return MeterDataFrame.MergeAll(frames);
+        return MeterDataTable.Combine(tables);
     }
 
     /// <summary>
-    /// Fetch and merge data for a set of NMIs using the supplied authenticated <see cref="Login"/>.
+    /// Fetches and merges data for a set of NMIs using the supplied authenticated <see cref="Login"/>.
     /// </summary>
-    public static Task<MeterDataFrame> GetAllAsync(
+    public static Task<MeterDataTable> GetAllAsync(
         IEnumerable<string> nmis,
         DateTime start,
         DateTime end,

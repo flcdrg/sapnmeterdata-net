@@ -7,13 +7,14 @@
     <LangVersion>latest</LangVersion>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);CS1591</NoWarn>
-    <Description>Retrieve meter data from SA Power Networks. A .NET translation of the Python sapnmeterdata library.</Description>
-    <PackageId>SapnMeterData</PackageId>
+    <Description>Retrieve meter data from SA Power Networks</Description>
+    <PackageId>SaPowerNetworksMeterData</PackageId>
     <Version>0.2.0</Version>
+    <RootNamespace>SapnMeterData</RootNamespace>
   </PropertyGroup>
 
   <ItemGroup>
-    <InternalsVisibleTo Include="SapnMeterData.Tests" />
+    <InternalsVisibleTo Include="SaPowerNetworksMeterData.Tests" />
   </ItemGroup>
 
 </Project>

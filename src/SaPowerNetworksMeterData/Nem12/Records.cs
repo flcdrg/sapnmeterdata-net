@@ -1,17 +1,17 @@
-namespace SapnMeterData.Nem12;
+namespace SaPowerNetworksMeterData.Nem12;
 
-/// <summary>Represents a single interval meter reading (NEM12 300 record interval value).</summary>
+/// <summary>A single interval meter reading (an interval value from a NEM12 300 record).</summary>
 public sealed record Reading(
-    DateTime TStart,
-    DateTime TEnd,
+    DateTime IntervalStart,
+    DateTime IntervalEnd,
     double? Value,
-    string Uom,
+    string UnitOfMeasure,
     string MeterSerialNumber,
     string? QualityMethod,
     string? EventCode,
     string? EventDescription);
 
-/// <summary>NMI data details record (NEM12 200 record).</summary>
+/// <summary>The metering point details from a NEM12 200 record.</summary>
 public sealed record NmiDetails(
     string Nmi,
     string NmiConfiguration,
@@ -19,6 +19,6 @@ public sealed record NmiDetails(
     string NmiSuffix,
     string MdmDataStreamIdentifier,
     string MeterSerialNumber,
-    string Uom,
+    string UnitOfMeasure,
     int IntervalLength,
     DateTime? NextScheduledReadDate);

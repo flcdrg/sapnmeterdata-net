@@ -1,7 +1,7 @@
 using System.Globalization;
-using SapnMeterData;
+using SaPowerNetworksMeterData;
 
-// Simple console runner for the SapnMeterData library.
+// Simple console runner for the SaPowerNetworksMeterData library.
 //
 // Credentials are read from (in order of precedence):
 //   1. command line args:  --email <email> --password <password>
@@ -45,12 +45,12 @@ try
     }
 
     Console.WriteLine($"Fetching data from {start:yyyy-MM-dd} to {end:yyyy-MM-dd}...");
-    var frame = await login.GetAllDataAsync(start, end);
+    var table = await login.GetAllDataAsync(start, end);
 
-    Console.WriteLine($"Retrieved {frame.RowCount} rows across {frame.Columns.Count} channel(s):");
-    Console.WriteLine($"Channels: {string.Join(", ", frame.Columns)}");
+    Console.WriteLine($"Retrieved {table.RowCount} rows across {table.Channels.Count} channel(s):");
+    Console.WriteLine($"Channels: {string.Join(", ", table.Channels)}");
     Console.WriteLine();
-    Console.WriteLine(frame);
+    Console.WriteLine(table);
     return 0;
 }
 catch (LoginException ex)

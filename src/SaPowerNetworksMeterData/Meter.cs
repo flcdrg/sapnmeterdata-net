@@ -1,12 +1,12 @@
 using System.Globalization;
 using System.Text.Json;
-using SapnMeterData.Nem12;
+using SaPowerNetworksMeterData.Nem12;
 
-namespace SapnMeterData;
+namespace SaPowerNetworksMeterData;
 
 /// <summary>
-/// A single NMI (metering point) tied to an authenticated <see cref="Login"/>. Translation of the
-/// Python <c>meter</c> class, reworked to match the real portal's energy-dashboard download flow.
+/// A single NMI (metering point) tied to an authenticated <see cref="Login"/>. Downloads interval
+/// data via the portal's energy-dashboard download flow.
 /// </summary>
 public sealed class Meter
 {
@@ -34,11 +34,11 @@ public sealed class Meter
     private string RequestPath => $"CADRequestMeterData?selNMI={Uri.EscapeDataString(Nmi)}";
 
     /// <summary>
-    /// Download interval data for this meter between <paramref name="start"/> and
-    /// <paramref name="end"/> and return it as a wide, time-indexed data frame. When no data is
-    /// available an empty placeholder frame (with a single (nmi, "None") column) is returned.
+    /// Downloads interval data for this meter between <paramref name="start"/> and
+    /// <paramref name="end"/> and returns it as a wide, time-indexed table. Returns
+    /// <see cref="MeterDataTable.Empty"/> when no data is available.
     /// </summary>
-    public async Task<MeterDataFrame> GetDataAsync(
+    public async Task<MeterDataTable> GetDataAsync(
         DateTime? start = null,
         DateTime? end = null,
         CancellationToken cancellationToken = default)
@@ -54,7 +54,7 @@ public sealed class Meter
         var ctx = await Login.ResolveAsync(RequestPath, "downloadNMIData", cancellationToken)
             .ConfigureAwait(false);
 
-        MeterDataFrame? merged = null;
+        MeterDataTable? combined = null;
         var blockIndex = 0;
         var blockStart = startDate;
 
@@ -84,10 +84,10 @@ public sealed class Meter
             if (!string.IsNullOrWhiteSpace(csv))
             {
                 var nemData = Nem12Parser.Parse(csv);
-                var frame = Nem12Parser.ToSingleFrame(nemData, Nmi);
-                if (!frame.IsEmpty)
+                var table = Nem12Parser.ToTable(nemData, Nmi);
+                if (!table.IsEmpty)
                 {
-                    merged = merged is null ? frame : merged.MergeOuter(frame);
+                    combined = combined is null ? table : combined.Merge(table);
                 }
             }
 
@@ -95,7 +95,7 @@ public sealed class Meter
             blockStart = blockEnd;
         }
 
-        return merged ?? MeterDataFrame.EmptyForMeter(Nmi);
+        return combined ?? MeterDataTable.Empty;
     }
 
     private static string? ExtractResults(JsonElement response)

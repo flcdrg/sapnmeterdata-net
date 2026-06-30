@@ -1,6 +1,6 @@
-using SapnMeterData;
+using SaPowerNetworksMeterData;
 
-namespace SapnMeterData.Tests;
+namespace SaPowerNetworksMeterData.Tests;
 
 public class PortalParsingTests
 {
