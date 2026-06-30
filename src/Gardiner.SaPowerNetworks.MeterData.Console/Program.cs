@@ -32,7 +32,7 @@ Action<string>? debugLog = debug ? msg => Console.Error.WriteLine($"[debug] {msg
 
 try
 {
-    using var login = await Login.CreateAsync(email!, password!, debugLog: debugLog);
+    using var login = await Login.CreateAsync(email, password, debugLog: debugLog);
     Console.WriteLine("Logged in successfully.");
 
     var assignments = await login.GetNmiAssignmentsAsync();

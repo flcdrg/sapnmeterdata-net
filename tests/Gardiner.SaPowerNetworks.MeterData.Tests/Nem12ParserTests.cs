@@ -21,8 +21,8 @@ public class Nem12ParserTests
     {
         var data = Nem12Parser.Parse(BuildSampleNem12());
 
-        Assert.Equal(new[] { "NEM1201009" }, data.Nmis);
-        Assert.Equal(new[] { "E1" }, data.ChannelsFor("NEM1201009"));
+        Assert.Equal(["NEM1201009"], data.Nmis);
+        Assert.Equal(["E1"], data.ChannelsFor("NEM1201009"));
     }
 
     [Fact]
@@ -87,7 +87,7 @@ public class Nem12ParserTests
             "900");
 
         var data = Nem12Parser.Parse(sample);
-        Assert.Equal(new[] { "E1", "E2" }, data.ChannelsFor("NEM1201009"));
+        Assert.Equal(["E1", "E2"], data.ChannelsFor("NEM1201009"));
 
         var table = Nem12Parser.ToPerNmiTables(data)[0].Table;
         Assert.Equal(2, table.Channels.Count);

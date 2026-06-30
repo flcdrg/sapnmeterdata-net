@@ -1,5 +1,4 @@
 using System.Text.Json;
-using System.Text.Json.Nodes;
 
 namespace Gardiner.SaPowerNetworks.MeterData.Tests;
 
@@ -113,7 +112,7 @@ public class SalesforceDataKeysTests
         var body = Login.BuildRpcBody(ctx, "m", null);
         var ver = body["ctx"]!["ver"]!;
 
-        Assert.Equal(System.Text.Json.JsonValueKind.Number, ver.GetValueKind());
+        Assert.Equal(JsonValueKind.Number, ver.GetValueKind());
         // A whole-number decimal (47.0) is emitted as an integer (47), matching the browser.
         Assert.Equal(47, ver.GetValue<int>());
     }

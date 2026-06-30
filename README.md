@@ -1,23 +1,21 @@
-# sapnmeterdata-net
-SA Power Networks meter data with .NET
+# Gardiner.SaPowerNetworks.MeterData
 
 A .NET library for retrieving electricity meter data from the SA Power Networks customer portal.
 It logs in to the portal, lists your NMIs, downloads NEM12 interval data, and returns it as a
-time-indexed table. Inspired by the [`sapnmeterdata`](https://github.com/bfulham/sapnmeterdata)
-and [`nemreader`](https://github.com/aguinane/nem-reader) projects.
+time-indexed table.
 
 ## Projects
 
 | Project | Description |
 | --- | --- |
-| `src/SapnMeterData` | The class library. |
-| `src/SapnMeterData.Console` | A console runner for trying the library against your account. |
-| `tests/SapnMeterData.Tests` | xUnit v3 unit + integration tests. |
+| `src/Gardiner.SaPowerNetworks.MeterData` | The class library. |
+| `src/Gardiner.SaPowerNetworks.MeterData.Console` | A console runner for trying the library against your account. |
+| `tests/Gardiner.SaPowerNetworks.MeterData.Tests` | xUnit v3 unit + integration tests. |
 
 ## Usage
 
 ```csharp
-using SapnMeterData;
+using Gardiner.SaPowerNetworks.MeterData;
 
 using var login = await Login.CreateAsync("you@example.com", "your-password");
 
@@ -50,16 +48,17 @@ MeterDataTable oneMeter = await meter.GetDataAsync(
 - `Meter.GetDataAsync(start, end)` – interval data for one NMI.
 - `MeterData.GetAllAsync(...)` – merge data across an explicit set of meters or NMIs.
 - `MeterDataTable` – a lightweight, immutable, time-indexed table with `(meter, channel)` channel columns.
-- `Nem12Parser` – standalone NEM12 parser producing per-NMI wide tables.
+- `Nem12Parser` – standalone NEM12 parser. `Parse`/`ParseRows` produce a `NemData` model;
+  `ToTable` / `ToPerNmiTables` convert it into wide, time-indexed `MeterDataTable`s.
 
 ## Running the console app
 
 Credentials are read from `--email`/`--password` arguments or the `SAPN_EMAIL` /
 `SAPN_PASSWORD` environment variables. An optional date window can be supplied with
-`--start`/`--end` (`yyyy-MM-dd`).
+`--start`/`--end` (`yyyy-MM-dd`), and `--debug` enables verbose request logging.
 
 ```bash
-dotnet run --project src/SapnMeterData.Console -- \
+dotnet run --project src/Gardiner.SaPowerNetworks.MeterData.Console -- \
   --email you@example.com --password 'your-password' \
   --start 2025-06-01 --end 2025-06-07
 ```
@@ -71,6 +70,6 @@ dotnet build
 dotnet test
 ```
 
-## License
+## Alternatives
 
-MIT. See [LICENSE](LICENSE).
+- Python - [`sapnmeterdata`](https://github.com/bfulham/sapnmeterdata)

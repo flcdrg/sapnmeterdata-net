@@ -25,16 +25,16 @@ public sealed class Login : IDisposable
     }
 
     /// <summary>The email address used to authenticate.</summary>
-    public string Email { get; }
+    private string Email { get; }
 
     /// <summary>
     /// Optional diagnostic hook. When set, raw request/response bodies from the portal RPC calls are
     /// passed to this callback. Useful for debugging the brittle portal scraping/RPC flow.
     /// </summary>
-    public Action<string>? DebugLog { get; set; }
+    private Action<string>? DebugLog { get; init; }
 
     /// <summary>The raw text of the most recent RPC response (for diagnostics).</summary>
-    public string? LastRawResponse { get; private set; }
+    private string? LastRawResponse { get; set; }
 
     /// <summary>
     /// Perform the portal login handshake and return an authenticated <see cref="Login"/>.
@@ -42,15 +42,14 @@ public sealed class Login : IDisposable
     /// <param name="email">Portal account email.</param>
     /// <param name="password">Portal account password.</param>
     /// <param name="handler">Optional message handler (e.g. for testing). A cookie-aware handler is
-    /// created when none is supplied.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    ///     created when none is supplied.</param>
     /// <param name="debugLog">Optional diagnostic callback for raw request/response bodies.</param>
-    public static async Task<Login> CreateAsync(
-        string email,
+    /// <param name="cancellationToken">Cancellation token.</param>
+    public static async Task<Login> CreateAsync(string email,
         string password,
         HttpMessageHandler? handler = null,
-        CancellationToken cancellationToken = default,
-        Action<string>? debugLog = null)
+        Action<string>? debugLog = null,
+        CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrEmpty(email);
         ArgumentNullException.ThrowIfNull(password);
@@ -60,7 +59,7 @@ public sealed class Login : IDisposable
         {
             CookieContainer = new CookieContainer(),
             UseCookies = true,
-            AllowAutoRedirect = true,
+            AllowAutoRedirect = true
         };
 
         var client = new HttpClient(handler, disposeHandler: ownsClient);
@@ -109,17 +108,15 @@ public sealed class Login : IDisposable
             [$"{formPrefix}:password"] = password,
             [$"{formPrefix}:loginButton"] = "Login",
             ["com.salesforce.visualforce.ViewState"] = viewState,
-            ["com.salesforce.visualforce.ViewStateMAC"] = viewStateMac,
+            ["com.salesforce.visualforce.ViewStateMAC"] = viewStateMac
         };
         if (viewStateVersion is not null)
         {
             form["com.salesforce.visualforce.ViewStateVersion"] = viewStateVersion;
         }
 
-        using var loginRequest = new HttpRequestMessage(HttpMethod.Post, loginPageUrl)
-        {
-            Content = new FormUrlEncodedContent(form),
-        };
+        using var loginRequest = new HttpRequestMessage(HttpMethod.Post, loginPageUrl);
+        loginRequest.Content = new FormUrlEncodedContent(form);
         loginRequest.Headers.TryAddWithoutValidation("Referer", CadSiteLoginUrl);
         loginRequest.Headers.TryAddWithoutValidation("Origin", BaseUrl);
 
@@ -144,7 +141,7 @@ public sealed class Login : IDisposable
         DebugLog?.Invoke($"Followed redirect -> {(int)redirectResponse.StatusCode}, final URL: {redirectResponse.RequestMessage?.RequestUri}");
     }
 
-    internal async Task<string> UpdateMethodsRawAsync(string path, CancellationToken cancellationToken)
+    private async Task<string> UpdateMethodsRawAsync(string path, CancellationToken cancellationToken)
     {
         var url = $"{BaseUrl}/meterdata/{path}";
         string responseText;
@@ -176,7 +173,7 @@ public sealed class Login : IDisposable
         return json;
     }
 
-    internal async Task<JsonElement> DataFromMethodAsync(
+    private async Task<JsonElement> DataFromMethodAsync(
         string path,
         string method,
         IReadOnlyList<object?>? data,
@@ -203,10 +200,8 @@ public sealed class Login : IDisposable
         var bodyJson = body.ToJsonString();
         DebugLog?.Invoke($"POST {url} ({method}) request body:\n{bodyJson}");
 
-        using var request = new HttpRequestMessage(HttpMethod.Post, url)
-        {
-            Content = new StringContent(bodyJson, System.Text.Encoding.UTF8, "application/json"),
-        };
+        using var request = new HttpRequestMessage(HttpMethod.Post, url);
+        request.Content = new StringContent(bodyJson, System.Text.Encoding.UTF8, "application/json");
         // Headers required by the Salesforce Visualforce remoting endpoint.
         request.Headers.TryAddWithoutValidation("X-User-Agent", "Visualforce-Remoting");
         request.Headers.TryAddWithoutValidation("X-Requested-With", "XMLHttpRequest");
@@ -264,12 +259,12 @@ public sealed class Login : IDisposable
                 ["vid"] = ctx.Vid,
                 ["ns"] = ctx.Ns,
                 ["ver"] = ParseVer(ctx.Ver),
-                ["authorization"] = ctx.Authorization,
-            },
+                ["authorization"] = ctx.Authorization
+            }
         };
     }
 
-    private static JsonNode? ParseVer(string ver)
+    private static JsonNode ParseVer(string ver)
     {
         // The portal data-keys expose 'ver' as a decimal (e.g. 35.0) but Salesforce remoting expects
         // a numeric (BigDecimal). Emit a whole number as an integer (matching the browser, e.g. 35),
@@ -277,7 +272,7 @@ public sealed class Login : IDisposable
         if (decimal.TryParse(ver, NumberStyles.Float, CultureInfo.InvariantCulture, out var asDecimal))
         {
             if (asDecimal == Math.Truncate(asDecimal) &&
-                asDecimal >= int.MinValue && asDecimal <= int.MaxValue)
+                asDecimal is >= int.MinValue and <= int.MaxValue)
             {
                 return JsonValue.Create((int)asDecimal);
             }
@@ -303,11 +298,11 @@ public sealed class Login : IDisposable
         int i => JsonValue.Create(i),
         long l => JsonValue.Create(l),
         double d => JsonValue.Create(d),
-        _ => JsonValue.Create(value.ToString()),
+        _ => JsonValue.Create(value.ToString())
     };
 
     /// <summary>The portal page that hosts the energy dashboard remoting controller.</summary>
-    internal const string DashboardPath = "apex/cadenergydashboard";
+    private const string DashboardPath = "apex/cadenergydashboard";
 
     /// <summary>
     /// Retrieve the NMIs assigned to this account, with their associated metadata. Uses the

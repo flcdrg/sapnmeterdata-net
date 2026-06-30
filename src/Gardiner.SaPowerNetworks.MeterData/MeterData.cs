@@ -8,7 +8,7 @@ public static class MeterData
     /// <summary>
     /// Fetches and merges data for an explicit set of <see cref="Meter"/> instances.
     /// </summary>
-    public static async Task<MeterDataTable> GetAllAsync(
+    private static async Task<MeterDataTable> GetAllAsync(
         IEnumerable<Meter> meters,
         DateTime start,
         DateTime end,

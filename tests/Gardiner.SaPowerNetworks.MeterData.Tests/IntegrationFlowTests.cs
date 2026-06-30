@@ -10,10 +10,10 @@ public class IntegrationFlowTests
     {
         using var handler = new MockPortalHandler();
         var ct = TestContext.Current.CancellationToken;
-        using var login = await Login.CreateAsync("user@example.com", "secret", handler, ct);
+        using var login = await Login.CreateAsync("user@example.com", "secret", handler, cancellationToken: ct);
 
         var nmis = await login.GetNmisAsync(ct);
-        Assert.Equal(new[] { "1234567890" }, nmis);
+        Assert.Equal(["1234567890"], nmis);
 
         var table = await login.GetAllDataAsync(new DateTime(2025, 6, 10), new DateTime(2025, 6, 12), ct);
 
@@ -29,7 +29,7 @@ public class IntegrationFlowTests
         using var handler = new MockPortalHandler { ReturnInvalidViewState = true };
 
         await Assert.ThrowsAsync<LoginException>(
-            () => Login.CreateAsync("user@example.com", "secret", handler, TestContext.Current.CancellationToken));
+            () => Login.CreateAsync("user@example.com", "secret", handler, cancellationToken: TestContext.Current.CancellationToken));
     }
 
     private sealed class MockPortalHandler : HttpMessageHandler

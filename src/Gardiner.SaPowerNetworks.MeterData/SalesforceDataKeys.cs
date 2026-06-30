@@ -82,7 +82,7 @@ internal static class SalesforceDataKeys
         {
             JsonValueKind.String => value.GetString() ?? string.Empty,
             JsonValueKind.Null => string.Empty,
-            _ => value.GetRawText(),
+            _ => value.GetRawText()
         };
     }
 }

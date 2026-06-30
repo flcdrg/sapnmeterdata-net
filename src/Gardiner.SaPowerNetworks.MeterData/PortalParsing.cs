@@ -48,12 +48,7 @@ internal static partial class PortalParsing
 
         var start = markerIndex + marker.Length;
         var end = text.IndexOf("'); }", start, StringComparison.Ordinal);
-        if (end < 0)
-        {
-            return null;
-        }
-
-        return text[start..end];
+        return end < 0 ? null : text[start..end];
     }
 
     /// <summary>

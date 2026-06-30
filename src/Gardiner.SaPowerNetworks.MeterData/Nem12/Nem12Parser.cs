@@ -14,7 +14,7 @@ public static class Nem12Parser
     {
         [8] = "yyyyMMdd",
         [12] = "yyyyMMddHHmm",
-        [14] = "yyyyMMddHHmmss",
+        [14] = "yyyyMMddHHmmss"
     };
 
     /// <summary>Parse NEM12 text content into structured readings.</summary>
@@ -26,7 +26,7 @@ public static class Nem12Parser
     }
 
     /// <summary>Parse already-tokenised NEM12 rows into structured readings.</summary>
-    public static NemData ParseRows(IEnumerable<string[]> rows)
+    private static NemData ParseRows(IEnumerable<string[]> rows)
     {
         var data = new NemData();
         NmiDetails? current = null;
@@ -35,7 +35,7 @@ public static class Nem12Parser
         foreach (var row in rows)
         {
             rowNum++;
-            if (row.Length == 0 || (row.Length == 1 && row[0].Length == 0))
+            if (row.Length == 0 || row is [{ Length: 0 }])
             {
                 continue;
             }
@@ -166,9 +166,9 @@ public static class Nem12Parser
         return MeterDataTable.FromChannels(channels);
     }
 
-    internal static NmiDetails Parse200Row(string[] row)
+    private static NmiDetails Parse200Row(string[] row)
     {
-        DateTime? nextRead = row.Length > 9 ? ParseDateTime(row[9]) : null;
+        var nextRead = row.Length > 9 ? ParseDateTime(row[9]) : null;
         return new NmiDetails(
             Nmi: row[1],
             NmiConfiguration: row[2],
@@ -181,7 +181,7 @@ public static class Nem12Parser
             NextScheduledReadDate: nextRead);
     }
 
-    internal static List<Reading> Parse300Row(string[] row, NmiDetails nmi)
+    private static List<Reading> Parse300Row(string[] row, NmiDetails nmi)
     {
         var numIntervals = MinutesPerDay / nmi.IntervalLength;
         var intervalDate = ParseDateTime(row[1])
@@ -253,12 +253,12 @@ public static class Nem12Parser
             {
                 QualityMethod = quality,
                 EventCode = reasonCode,
-                EventDescription = reasonDesc,
+                EventDescription = reasonDesc
             };
         }
     }
 
-    internal static double? ParseReading(string value)
+    private static double? ParseReading(string value)
     {
         if (string.IsNullOrEmpty(value))
         {
@@ -291,5 +291,5 @@ public static class Nem12Parser
     private static string Nth(string[] items, int n, string @default) =>
         n < items.Length ? items[n] : @default;
 
-    internal static string[] SplitCsvRow(string line) => line.Split(',');
+    private static string[] SplitCsvRow(string line) => line.Split(',');
 }

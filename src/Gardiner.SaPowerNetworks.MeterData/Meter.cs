@@ -8,7 +8,7 @@ namespace Gardiner.SaPowerNetworks.MeterData;
 /// A single NMI (metering point) tied to an authenticated <see cref="Login"/>. Downloads interval
 /// data via the portal's energy-dashboard download flow.
 /// </summary>
-public sealed class Meter
+public sealed class Meter(string nmi, Login login)
 {
     private const string GmtDateFormat = "ddd, dd MMM yyyy HH:mm:ss 'GMT'";
 
@@ -16,20 +16,14 @@ public sealed class Meter
     // index for each call. We mirror that to avoid server-side truncation of long ranges.
     private static readonly TimeSpan BlockLength = TimeSpan.FromDays(90);
 
-    public Meter(string nmi, Login login)
-    {
-        Nmi = nmi ?? throw new ArgumentNullException(nameof(nmi));
-        Login = login ?? throw new ArgumentNullException(nameof(login));
-    }
-
     /// <summary>The NMI (National Metering Identifier).</summary>
-    public string Nmi { get; }
+    private string Nmi { get; } = nmi ?? throw new ArgumentNullException(nameof(nmi));
 
     /// <summary>The company / distributor the NMI belongs to. Defaults to "SAPN".</summary>
-    public string Company { get; init; } = "SAPN";
+    private static string Company => "SAPN";
 
     /// <summary>The authenticated session used to fetch data.</summary>
-    public Login Login { get; }
+    private Login Login { get; } = login ?? throw new ArgumentNullException(nameof(login));
 
     private string RequestPath => $"CADRequestMeterData?selNMI={Uri.EscapeDataString(Nmi)}";
 
