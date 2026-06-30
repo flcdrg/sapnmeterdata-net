@@ -1,8 +1,7 @@
 using System.Net;
 using System.Text.Json;
-using SaPowerNetworksMeterData;
 
-namespace SaPowerNetworksMeterData.Tests;
+namespace Gardiner.SaPowerNetworks.MeterData.Tests;
 
 public class IntegrationFlowTests
 {

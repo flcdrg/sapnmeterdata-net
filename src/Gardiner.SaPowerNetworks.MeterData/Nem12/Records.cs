@@ -1,4 +1,4 @@
-namespace SaPowerNetworksMeterData.Nem12;
+namespace Gardiner.SaPowerNetworks.MeterData.Nem12;
 
 /// <summary>A single interval meter reading (an interval value from a NEM12 300 record).</summary>
 public sealed record Reading(

@@ -1,10 +1,9 @@
 using System.Globalization;
 using System.Net;
-using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-namespace SaPowerNetworksMeterData;
+namespace Gardiner.SaPowerNetworks.MeterData;
 
 /// <summary>
 /// An authenticated session against the SA Power Networks customer portal. Use

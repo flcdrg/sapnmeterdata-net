@@ -1,4 +1,4 @@
-namespace SaPowerNetworksMeterData.Nem12;
+namespace Gardiner.SaPowerNetworks.MeterData.Nem12;
 
 /// <summary>
 /// Parsed NEM12 data: readings nested by NMI then channel (NMI suffix), preserving the order in

@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace SaPowerNetworksMeterData;
+namespace Gardiner.SaPowerNetworks.MeterData;
 
 /// <summary>Resolved Salesforce remoting context for a single action/method.</summary>
 internal sealed record SalesforceMethod(

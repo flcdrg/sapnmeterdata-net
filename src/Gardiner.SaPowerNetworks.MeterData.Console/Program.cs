@@ -1,7 +1,7 @@
 using System.Globalization;
-using SaPowerNetworksMeterData;
+using Gardiner.SaPowerNetworks.MeterData;
 
-// Simple console runner for the SaPowerNetworksMeterData library.
+// Simple console runner for the Gardiner.SaPowerNetworks.MeterData library.
 //
 // Credentials are read from (in order of precedence):
 //   1. command line args:  --email <email> --password <password>

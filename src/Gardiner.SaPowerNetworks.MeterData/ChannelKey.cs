@@ -1,4 +1,4 @@
-namespace SaPowerNetworksMeterData;
+namespace Gardiner.SaPowerNetworks.MeterData;
 
 /// <summary>
 /// Identifies a single channel (column) in a <see cref="MeterDataTable"/> as a meter and channel

@@ -1,4 +1,4 @@
-namespace SaPowerNetworksMeterData;
+namespace Gardiner.SaPowerNetworks.MeterData;
 
 /// <summary>Thrown when the portal login handshake fails.</summary>
 public sealed class LoginException(string message) : Exception(message);

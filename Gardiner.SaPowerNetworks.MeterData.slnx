@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src\Gardiner.SaPowerNetworks.MeterData.Console\Gardiner.SaPowerNetworks.MeterData.Console.csproj" />
+    <Project Path="src\Gardiner.SaPowerNetworks.MeterData\Gardiner.SaPowerNetworks.MeterData.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests\Gardiner.SaPowerNetworks.MeterData.Tests\Gardiner.SaPowerNetworks.MeterData.Tests.csproj" />
+  </Folder>
+</Solution>

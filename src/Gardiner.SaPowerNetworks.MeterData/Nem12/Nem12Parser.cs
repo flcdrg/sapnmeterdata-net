@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace SaPowerNetworksMeterData.Nem12;
+namespace Gardiner.SaPowerNetworks.MeterData.Nem12;
 
 /// <summary>
 /// Parser for the NEM12 interval meter data format. Handles the 100/200/300/400/900 records and

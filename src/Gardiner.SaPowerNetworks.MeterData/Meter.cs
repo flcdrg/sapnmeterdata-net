@@ -1,8 +1,8 @@
 using System.Globalization;
 using System.Text.Json;
-using SaPowerNetworksMeterData.Nem12;
+using Gardiner.SaPowerNetworks.MeterData.Nem12;
 
-namespace SaPowerNetworksMeterData;
+namespace Gardiner.SaPowerNetworks.MeterData;
 
 /// <summary>
 /// A single NMI (metering point) tied to an authenticated <see cref="Login"/>. Downloads interval

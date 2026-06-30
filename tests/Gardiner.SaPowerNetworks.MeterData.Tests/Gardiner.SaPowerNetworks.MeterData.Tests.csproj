@@ -20,7 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\SaPowerNetworksMeterData\SaPowerNetworksMeterData.csproj" />
+    <ProjectReference Include="..\..\src\Gardiner.SaPowerNetworks.MeterData\Gardiner.SaPowerNetworks.MeterData.csproj" />
   </ItemGroup>
 
 </Project>

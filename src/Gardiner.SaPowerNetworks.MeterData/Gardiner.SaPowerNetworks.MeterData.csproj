@@ -8,13 +8,12 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);CS1591</NoWarn>
     <Description>Retrieve meter data from SA Power Networks</Description>
-    <PackageId>SaPowerNetworksMeterData</PackageId>
+    <PackageId>Gardiner.SaPowerNetworks.MeterData</PackageId>
     <Version>0.2.0</Version>
-    <RootNamespace>SapnMeterData</RootNamespace>
   </PropertyGroup>
 
   <ItemGroup>
-    <InternalsVisibleTo Include="SaPowerNetworksMeterData.Tests" />
+    <InternalsVisibleTo Include="Gardiner.SaPowerNetworks.MeterData.Tests" />
   </ItemGroup>
 
 </Project>

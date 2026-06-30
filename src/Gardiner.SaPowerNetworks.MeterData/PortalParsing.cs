@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace SaPowerNetworksMeterData;
+namespace Gardiner.SaPowerNetworks.MeterData;
 
 /// <summary>
 /// Pure string/HTML parsing helpers used by the SA Power Networks portal login flow. These are kept

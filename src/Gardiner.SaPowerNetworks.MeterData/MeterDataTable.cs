@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text;
 
-namespace SaPowerNetworksMeterData;
+namespace Gardiner.SaPowerNetworks.MeterData;
 
 /// <summary>
 /// An immutable, time-indexed table of interval meter readings. Rows are keyed by interval-start

@@ -1,6 +1,4 @@
-using SaPowerNetworksMeterData;
-
-namespace SaPowerNetworksMeterData.Tests;
+namespace Gardiner.SaPowerNetworks.MeterData.Tests;
 
 public class PortalParsingTests
 {

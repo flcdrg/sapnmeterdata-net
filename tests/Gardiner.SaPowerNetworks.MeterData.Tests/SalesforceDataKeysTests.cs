@@ -1,8 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using SaPowerNetworksMeterData;
 
-namespace SaPowerNetworksMeterData.Tests;
+namespace Gardiner.SaPowerNetworks.MeterData.Tests;
 
 public class SalesforceDataKeysTests
 {

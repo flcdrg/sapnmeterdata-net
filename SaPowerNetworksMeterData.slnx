@@ -1,9 +1,0 @@
-<Solution>
-  <Folder Name="/src/">
-    <Project Path="src\SaPowerNetworksMeterData.Console\SaPowerNetworksMeterData.Console.csproj" />
-    <Project Path="src\SaPowerNetworksMeterData\SaPowerNetworksMeterData.csproj" />
-  </Folder>
-  <Folder Name="/tests/">
-    <Project Path="tests\SaPowerNetworksMeterData.Tests\SaPowerNetworksMeterData.Tests.csproj" />
-  </Folder>
-</Solution>

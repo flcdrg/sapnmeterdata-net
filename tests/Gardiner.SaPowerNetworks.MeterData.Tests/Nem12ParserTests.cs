@@ -1,7 +1,6 @@
-using SaPowerNetworksMeterData;
-using SaPowerNetworksMeterData.Nem12;
+using Gardiner.SaPowerNetworks.MeterData.Nem12;
 
-namespace SaPowerNetworksMeterData.Tests;
+namespace Gardiner.SaPowerNetworks.MeterData.Tests;
 
 public class Nem12ParserTests
 {

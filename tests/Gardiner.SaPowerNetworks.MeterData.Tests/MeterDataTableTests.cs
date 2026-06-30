@@ -1,4 +1,4 @@
-namespace SaPowerNetworksMeterData.Tests;
+namespace Gardiner.SaPowerNetworks.MeterData.Tests;
 
 public class MeterDataTableTests
 {

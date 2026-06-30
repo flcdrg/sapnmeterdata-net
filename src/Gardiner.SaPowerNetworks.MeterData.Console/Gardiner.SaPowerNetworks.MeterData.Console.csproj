@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <ProjectReference Include="..\SaPowerNetworksMeterData\SaPowerNetworksMeterData.csproj" />
+    <ProjectReference Include="..\Gardiner.SaPowerNetworks.MeterData\Gardiner.SaPowerNetworks.MeterData.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

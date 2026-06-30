@@ -1,4 +1,4 @@
-namespace SaPowerNetworksMeterData;
+namespace Gardiner.SaPowerNetworks.MeterData;
 
 /// <summary>
 /// Helpers to fetch and merge interval data across multiple meters.
