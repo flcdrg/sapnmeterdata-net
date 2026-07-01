@@ -1,4 +1,4 @@
-using System.Globalization;
+using System.CommandLine;
 using Gardiner.SaPowerNetworks.MeterData;
 
 // Simple console runner for the Gardiner.SaPowerNetworks.MeterData library.
@@ -9,80 +9,120 @@ using Gardiner.SaPowerNetworks.MeterData;
 //
 // Optional date window:
 //   --start yyyy-MM-dd  --end yyyy-MM-dd   (defaults: last 2 days)
+//
+// Optional output file:
+//   --file <path>   (writes CSV to the given file instead of the console)
 
-var options = ParseArgs(args);
-
-var email = options.GetValueOrDefault("email") ?? Environment.GetEnvironmentVariable("SAPN_EMAIL");
-var password = options.GetValueOrDefault("password") ?? Environment.GetEnvironmentVariable("SAPN_PASSWORD");
-
-if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
+var emailOption = new Option<string?>("--email")
 {
-    Console.Error.WriteLine(
-        "Missing credentials. Provide --email/--password or set SAPN_EMAIL/SAPN_PASSWORD.");
-    return 1;
-}
+    Description = "Portal login email. Falls back to the SAPN_EMAIL environment variable.",
+};
 
-var end = ParseDate(options.GetValueOrDefault("end")) ?? DateTime.Today;
-var start = ParseDate(options.GetValueOrDefault("start")) ?? end.AddDays(-2);
-
-Console.WriteLine($"Logging in as {email}...");
-
-var debug = options.ContainsKey("debug") || args.Contains("--debug");
-Action<string>? debugLog = debug ? msg => Console.Error.WriteLine($"[debug] {msg}") : null;
-
-try
+var passwordOption = new Option<string?>("--password")
 {
-    using var login = await Login.CreateAsync(email, password, debugLog: debugLog);
-    Console.WriteLine("Logged in successfully.");
+    Description = "Portal login password. Falls back to the SAPN_PASSWORD environment variable.",
+};
 
-    var assignments = await login.GetNmiAssignmentsAsync();
-    Console.WriteLine($"Found {assignments.Count} NMI(s):");
-    foreach (var a in assignments)
+var startOption = new Option<DateTime?>("--start")
+{
+    Description = "Start date (yyyy-MM-dd). Defaults to 2 days before --end.",
+};
+
+var endOption = new Option<DateTime?>("--end")
+{
+    Description = "End date (yyyy-MM-dd). Defaults to today.",
+};
+
+var debugOption = new Option<bool>("--debug")
+{
+    Description = "Log raw Visualforce remoting RPC request/response bodies.",
+};
+
+var fileOption = new Option<FileInfo?>("--file")
+{
+    Description = "Save the CSV output to this file instead of writing it to the console.",
+};
+
+var rootCommand = new RootCommand("Fetches SA Power Networks meter interval data.")
+{
+    emailOption,
+    passwordOption,
+    startOption,
+    endOption,
+    debugOption,
+    fileOption,
+};
+
+rootCommand.SetAction(async (parseResult, cancellationToken) =>
+{
+    var email = parseResult.GetValue(emailOption) ?? Environment.GetEnvironmentVariable("SAPN_EMAIL");
+    var password = parseResult.GetValue(passwordOption) ?? Environment.GetEnvironmentVariable("SAPN_PASSWORD");
+
+    if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
     {
-        var location = string.Join(" ", new[] { a.SupplyStreet, a.SupplySuburb, a.SupplyPostcode }
-            .Where(s => !string.IsNullOrWhiteSpace(s)));
-        Console.WriteLine($"  {a.Nmi}  {a.Description ?? a.MeterTypeDescription}  {location}".TrimEnd());
+        Console.Error.WriteLine(
+            "Missing credentials. Provide --email/--password or set SAPN_EMAIL/SAPN_PASSWORD.");
+        return 1;
     }
 
-    Console.WriteLine($"Fetching data from {start:yyyy-MM-dd} to {end:yyyy-MM-dd}...");
-    var table = await login.GetAllDataAsync(start, end);
+    var end = parseResult.GetValue(endOption) ?? DateTime.Today;
+    var start = parseResult.GetValue(startOption) ?? end.AddDays(-2);
+    var debug = parseResult.GetValue(debugOption);
+    var file = parseResult.GetValue(fileOption);
 
-    Console.WriteLine($"Retrieved {table.RowCount} rows across {table.Channels.Count} channel(s):");
-    Console.WriteLine($"Channels: {string.Join(", ", table.Channels)}");
-    Console.WriteLine();
-    Console.WriteLine(table);
-    return 0;
-}
-catch (LoginException ex)
-{
-    Console.Error.WriteLine($"Login failed: {ex.Message}");
-    return 2;
-}
-catch (AuthException ex)
-{
-    Console.Error.WriteLine($"Authorization failed: {ex.Message}");
-    return 3;
-}
-catch (FetchException ex)
-{
-    Console.Error.WriteLine($"Fetch failed: {ex.Message}");
-    return 4;
-}
+    Console.WriteLine($"Logging in as {email}...");
 
-static Dictionary<string, string> ParseArgs(string[] args)
-{
-    var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-    for (var i = 0; i < args.Length - 1; i++)
+    Action<string>? debugLog = debug ? msg => Console.Error.WriteLine($"[debug] {msg}") : null;
+
+    try
     {
-        if (args[i].StartsWith("--", StringComparison.Ordinal))
+        using var login = await Login.CreateAsync(email, password, debugLog: debugLog);
+        Console.WriteLine("Logged in successfully.");
+
+        var assignments = await login.GetNmiAssignmentsAsync();
+        Console.WriteLine($"Found {assignments.Count} NMI(s):");
+        foreach (var a in assignments)
         {
-            result[args[i][2..]] = args[i + 1];
-            i++;
+            var location = string.Join(" ", new[] { a.SupplyStreet, a.SupplySuburb, a.SupplyPostcode }
+                .Where(s => !string.IsNullOrWhiteSpace(s)));
+            Console.WriteLine($"  {a.Nmi}  {a.Description ?? a.MeterTypeDescription}  {location}".TrimEnd());
         }
+
+        Console.WriteLine($"Fetching data from {start:yyyy-MM-dd} to {end:yyyy-MM-dd}...");
+        var table = await login.GetAllDataAsync(start, end);
+
+        Console.WriteLine($"Retrieved {table.RowCount} rows across {table.Channels.Count} channel(s):");
+        Console.WriteLine($"Channels: {string.Join(", ", table.Channels)}");
+        Console.WriteLine();
+
+        if (file is not null)
+        {
+            await File.WriteAllTextAsync(file.FullName, table.ToString(), cancellationToken);
+            Console.WriteLine($"Saved data to {file.FullName}");
+        }
+        else
+        {
+            Console.WriteLine(table);
+        }
+
+        return 0;
     }
+    catch (LoginException ex)
+    {
+        Console.Error.WriteLine($"Login failed: {ex.Message}");
+        return 2;
+    }
+    catch (AuthException ex)
+    {
+        Console.Error.WriteLine($"Authorization failed: {ex.Message}");
+        return 3;
+    }
+    catch (FetchException ex)
+    {
+        Console.Error.WriteLine($"Fetch failed: {ex.Message}");
+        return 4;
+    }
+});
 
-    return result;
-}
-
-static DateTime? ParseDate(string? value) =>
-    DateTime.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.None, out var dt) ? dt : null;
+var parseResult = rootCommand.Parse(args);
+return await parseResult.InvokeAsync();
