@@ -32,6 +32,25 @@ public class IntegrationFlowTests
             () => Login.CreateAsync("user@example.com", "secret", handler, cancellationToken: TestContext.Current.CancellationToken));
     }
 
+    [Fact]
+    public async Task Meter_DownloadDetailedCsv_ReturnsRawNem12Shape()
+    {
+        using var handler = new MockPortalHandler();
+        var ct = TestContext.Current.CancellationToken;
+        using var login = await Login.CreateAsync("user@example.com", "secret", handler, cancellationToken: ct);
+
+        var meter = new Meter("1234567890", login);
+        var csv = await meter.DownloadDetailedCsvAsync(new DateTime(2025, 6, 10), new DateTime(2025, 6, 12), ct);
+
+        var lines = csv.Replace("\r\n", "\n").Replace('\r', '\n')
+            .Split('\n', StringSplitOptions.RemoveEmptyEntries);
+
+        Assert.True(lines[0].StartsWith("100,") || lines[0].StartsWith("200,"));
+        Assert.Contains(lines, static l => l.StartsWith("200,"));
+        Assert.Contains(lines, static l => l.StartsWith("300,"));
+        Assert.Equal("900", lines[^1]);
+    }
+
     private sealed class MockPortalHandler : HttpMessageHandler
     {
         public bool ReturnInvalidViewState { get; init; }

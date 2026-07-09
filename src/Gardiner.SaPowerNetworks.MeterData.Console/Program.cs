@@ -89,19 +89,31 @@ rootCommand.SetAction(async (parseResult, cancellationToken) =>
         }
 
         Console.WriteLine($"Fetching data from {start:yyyy-MM-dd} to {end:yyyy-MM-dd}...");
-        var table = await login.GetAllDataAsync(start, end);
-
-        Console.WriteLine($"Retrieved {table.RowCount} rows across {table.Channels.Count} channel(s):");
-        Console.WriteLine($"Channels: {string.Join(", ", table.Channels)}");
-        Console.WriteLine();
-
         if (file is not null)
         {
-            await File.WriteAllTextAsync(file.FullName, table.ToString(), cancellationToken);
-            Console.WriteLine($"Saved data to {file.FullName}");
+            if (assignments.Count == 1)
+            {
+                var meter = new Meter(assignments[0].Nmi, login);
+                var rawDetailedCsv = await meter.DownloadDetailedCsvAsync(start, end, cancellationToken);
+                await File.WriteAllTextAsync(file.FullName, rawDetailedCsv, cancellationToken);
+                Console.WriteLine($"Saved detailed NEM12 CSV to {file.FullName}");
+            }
+            else
+            {
+                var table = await login.GetAllDataAsync(start, end, cancellationToken);
+                Console.WriteLine($"Retrieved {table.RowCount} rows across {table.Channels.Count} channel(s):");
+                Console.WriteLine($"Channels: {string.Join(", ", table.Channels)}");
+                Console.WriteLine();
+                await File.WriteAllTextAsync(file.FullName, table.ToString(), cancellationToken);
+                Console.WriteLine($"Saved merged table CSV to {file.FullName} (multiple NMIs; raw detailed export is single-NMI only)");
+            }
         }
         else
         {
+            var table = await login.GetAllDataAsync(start, end, cancellationToken);
+            Console.WriteLine($"Retrieved {table.RowCount} rows across {table.Channels.Count} channel(s):");
+            Console.WriteLine($"Channels: {string.Join(", ", table.Channels)}");
+            Console.WriteLine();
             Console.WriteLine(table);
         }
 

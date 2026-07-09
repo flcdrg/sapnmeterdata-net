@@ -56,6 +56,8 @@ MeterDataTable oneMeter = await meter.GetDataAsync(
 Credentials are read from `--email`/`--password` arguments or the `SAPN_EMAIL` /
 `SAPN_PASSWORD` environment variables. An optional date window can be supplied with
 `--start`/`--end` (`yyyy-MM-dd`), and `--debug` enables verbose request logging.
+When `--file` is provided and the account has a single NMI, the console saves the raw
+SAPN "Detailed Report (CSV)" NEM12 payload (100/200/300/.../900 records).
 
 ```bash
 dotnet run --project src/Gardiner.SaPowerNetworks.MeterData.Console -- \

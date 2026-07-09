@@ -44,11 +44,87 @@ public sealed class Meter(string nmi, Login login)
             (startDate, endDate) = (endDate, startDate);
         }
 
+        var blocks = await DownloadDetailedCsvBlocksAsync(startDate, endDate, cancellationToken)
+            .ConfigureAwait(false);
+
+        MeterDataTable? combined = null;
+        foreach (var csv in blocks)
+        {
+            var nemData = Nem12Parser.Parse(csv);
+            var table = Nem12Parser.ToTable(nemData, Nmi);
+            if (!table.IsEmpty)
+            {
+                combined = combined is null ? table : combined.Merge(table);
+            }
+        }
+
+        return combined ?? MeterDataTable.Empty;
+    }
+
+    /// <summary>
+    /// Downloads the raw SAPN "Detailed Report (CSV)" NEM12 payload for this meter and date range.
+    /// Multiple server blocks are merged into a single NEM12 document.
+    /// </summary>
+    public async Task<string> DownloadDetailedCsvAsync(
+        DateTime? start = null,
+        DateTime? end = null,
+        CancellationToken cancellationToken = default)
+    {
+        var startDate = start ?? DateTime.Today.AddDays(-2);
+        var endDate = end ?? DateTime.Today;
+        if (endDate < startDate)
+        {
+            (startDate, endDate) = (endDate, startDate);
+        }
+
+        var single = await DownloadDetailedCsvSingleRangeAsync(startDate, endDate, cancellationToken)
+            .ConfigureAwait(false);
+        if (!string.IsNullOrWhiteSpace(single))
+        {
+            return single;
+        }
+
+        var blocks = await DownloadDetailedCsvBlocksAsync(startDate, endDate, cancellationToken)
+            .ConfigureAwait(false);
+
+        return MergeNem12Blocks(blocks);
+    }
+
+    private async Task<string?> DownloadDetailedCsvSingleRangeAsync(
+        DateTime startDate,
+        DateTime endDate,
+        CancellationToken cancellationToken)
+    {
+        var ctx = await Login.ResolveAsync(RequestPath, "downloadNMIData", cancellationToken)
+            .ConfigureAwait(false);
+
+        var data = new object?[]
+        {
+            Nmi,
+            Company,
+            startDate.ToString(GmtDateFormat, CultureInfo.InvariantCulture),
+            endDate.ToString(GmtDateFormat, CultureInfo.InvariantCulture),
+            "Customer Access NEM12",
+            "Detailed Report (CSV)",
+            0,
+        };
+
+        var response = await Login.InvokeRpcAsync(RequestPath, ctx, "downloadNMIData", data, cancellationToken)
+            .ConfigureAwait(false);
+
+        return ExtractResults(response);
+    }
+
+    private async Task<List<string>> DownloadDetailedCsvBlocksAsync(
+        DateTime startDate,
+        DateTime endDate,
+        CancellationToken cancellationToken)
+    {
         // Resolve the remoting context once from the hosting page, then reuse it for every block.
         var ctx = await Login.ResolveAsync(RequestPath, "downloadNMIData", cancellationToken)
             .ConfigureAwait(false);
 
-        MeterDataTable? combined = null;
+        var blocks = new List<string>();
         var blockIndex = 0;
         var blockStart = startDate;
 
@@ -77,19 +153,102 @@ public sealed class Meter(string nmi, Login login)
             var csv = ExtractResults(response);
             if (!string.IsNullOrWhiteSpace(csv))
             {
-                var nemData = Nem12Parser.Parse(csv);
-                var table = Nem12Parser.ToTable(nemData, Nmi);
-                if (!table.IsEmpty)
-                {
-                    combined = combined is null ? table : combined.Merge(table);
-                }
+                blocks.Add(csv);
             }
 
             blockIndex++;
             blockStart = blockEnd;
         }
 
-        return combined ?? MeterDataTable.Empty;
+        return blocks;
+    }
+
+    private static string MergeNem12Blocks(IReadOnlyList<string> blocks)
+    {
+        if (blocks.Count == 0)
+        {
+            return string.Empty;
+        }
+
+        var merged = new List<string>();
+        var seen200 = new HashSet<string>(StringComparer.Ordinal);
+        var seen100 = new HashSet<string>(StringComparer.Ordinal);
+        var seen300 = new HashSet<string>(StringComparer.Ordinal);
+        var seen400 = new HashSet<string>(StringComparer.Ordinal);
+        string? current200 = null;
+
+        foreach (var block in blocks)
+        {
+            var lines = block.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n');
+            foreach (var rawLine in lines)
+            {
+                var line = rawLine.TrimEnd();
+                if (line.Length == 0)
+                {
+                    continue;
+                }
+
+                var comma = line.IndexOf(',');
+                var prefix = comma >= 0 ? line[..comma] : line;
+                if (!int.TryParse(prefix, NumberStyles.Integer, CultureInfo.InvariantCulture, out var indicator))
+                {
+                    continue;
+                }
+
+                if (indicator == 100)
+                {
+                    if (seen100.Add(line))
+                    {
+                        merged.Add(line);
+                    }
+
+                    continue;
+                }
+
+                if (indicator == 900)
+                {
+                    continue;
+                }
+
+                if (indicator == 200)
+                {
+                    current200 = line;
+                    if (seen200.Add(line))
+                    {
+                        merged.Add(line);
+                    }
+
+                    continue;
+                }
+
+                if (indicator == 300)
+                {
+                    var key = $"{current200}|{line}";
+                    if (seen300.Add(key))
+                    {
+                        merged.Add(line);
+                    }
+
+                    continue;
+                }
+
+                if (indicator == 400)
+                {
+                    var key = $"{current200}|{line}";
+                    if (seen400.Add(key))
+                    {
+                        merged.Add(line);
+                    }
+
+                    continue;
+                }
+
+                merged.Add(line);
+            }
+        }
+
+        merged.Add("900");
+        return string.Join("\n", merged);
     }
 
     private static string? ExtractResults(JsonElement response)
