@@ -61,7 +61,7 @@ rootCommand.SetAction(async (parseResult, cancellationToken) =>
     if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
     {
         Console.Error.WriteLine(
-            "Missing credentials. Provide --email/--password or set SAPN_EMAIL/SAPN_PASSWORD.");
+            "Missing credentials. Provide --email/--password or set SAPN_EMAIL/SAPN_PASSWORD. Use single quotes to avoid shell interpolation of special characters in the password.");
         return 1;
     }
 
