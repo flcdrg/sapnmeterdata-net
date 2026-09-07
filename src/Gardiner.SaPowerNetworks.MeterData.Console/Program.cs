@@ -124,6 +124,11 @@ rootCommand.SetAction(async (parseResult, cancellationToken) =>
         Console.Error.WriteLine($"Login failed: {ex.Message}");
         return 2;
     }
+    catch (PasswordChangeRequiredException ex)
+    {
+        Console.Error.WriteLine(ex.Message);
+        return 3;
+    }
     catch (AuthException ex)
     {
         Console.Error.WriteLine($"Authorization failed: {ex.Message}");

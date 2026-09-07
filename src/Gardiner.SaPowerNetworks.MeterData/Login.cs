@@ -168,6 +168,14 @@ public sealed class Login : IDisposable
                      $"controllers seen: {(controllers.Count == 0 ? "<none>" : string.Join(", ", controllers))}");
         }
 
+        if (PortalParsing.IsChangePasswordPage(responseText))
+        {
+            throw new PasswordChangeRequiredException(
+                "The SA Power Networks portal requires you to change your password before it can be " +
+                "used. Log in at https://customer.portal.sapowernetworks.com.au, complete the password " +
+                "change, then try again.");
+        }
+
         var json = PortalParsing.ExtractVfJson(responseText)
             ?? throw new AuthException("Failed to retrieve csrf and or authorization");
         return json;

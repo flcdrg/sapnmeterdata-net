@@ -74,6 +74,18 @@ internal static partial class PortalParsing
         return responseText[start..(end + 2)];
     }
 
+    /// <summary>
+    /// True if the portal has redirected to its "Change Password" interstitial instead of the
+    /// requested page, meaning the account must have its password changed before the portal can
+    /// be used.
+    /// </summary>
+    public static bool IsChangePasswordPage(string responseText)
+    {
+        ArgumentNullException.ThrowIfNull(responseText);
+        return responseText.Contains("<title>Change Password</title>", StringComparison.OrdinalIgnoreCase)
+            || responseText.Contains("id=\"changePassword\"", StringComparison.OrdinalIgnoreCase);
+    }
+
     private static string? GetAttribute(string tagText, string name)
     {
         var match = Regex.Match(
